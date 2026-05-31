@@ -2,9 +2,21 @@ export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="robbyrussell"
 
+# Skip oh-my-zsh insecure-dir security check (slow disk scan each boot)
+ZSH_DISABLE_COMPFIX="true"
+DISABLE_COMPFIX="true"
+
 plugins=(zsh-autosuggestions)
 
 bindkey '^ ' autosuggest-accept
+
+# compinit: use cached dump, skip slow security audit (-C); rebuild at most once/24h
+autoload -Uz compinit
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit -C
+else
+  compinit
+fi
 
 source $ZSH/oh-my-zsh.sh
 source $HOME/.zsh_profile
