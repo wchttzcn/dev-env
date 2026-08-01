@@ -3,10 +3,7 @@
 if [[ $# -eq 1 ]]; then
     selected=$1
 else
-    selected=$(fd --type d --min-depth 1 --max-depth 2 \
-        --exclude node_modules --exclude .git --exclude Library \
-        --exclude .cache --exclude .cargo --exclude .rustup \
-        . ~ ~/Workspace ~/Workspace/Personal 2>/dev/null | sort -u | fzf)
+  selected=$(find ~/ ~/Workspace/ ~/Workspace/Personal -mindepth 1 -maxdepth 2 -type d | fzf)
 fi
 
 if [[ -z $selected ]]; then

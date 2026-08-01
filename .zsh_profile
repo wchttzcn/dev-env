@@ -1,5 +1,5 @@
-# script .local/scripts path
-export PATH="$PATH:/Users/mtezcan/.local/scripts"
+# local user binaries and scripts
+export PATH="$PATH:/Users/mtezcan/.local/bin:/Users/mtezcan/.local/scripts"
 export PATH="$PATH:/Users/mtezcan/go/bin"
 export LC_CTYPE="en_US.UTF-8"
 export XDG_CONFIG_HOME=$HOME/.config
