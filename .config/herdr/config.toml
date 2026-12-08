@@ -1,0 +1,30 @@
+onboarding = false
+
+[ui]
+status_indicators = "symbols"
+
+[ui.sound]
+enabled = true
+
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[ui.toast]
+delivery = "terminal"
+
+# tmux-like: prefix C-a, as in .tmux.conf. Other defaults (help: prefix+?):
+# split right prefix+v, split down prefix+minus, new tab prefix+c,
+# panes prefix+h/j/k/l, workspace picker prefix+w.
+[keys]
+prefix = "ctrl+a"
+detach = "prefix+d"
+
+# Sessionizer: one workspace per project (zsh: C-h at the prompt).
+[[keys.command]]
+key = "prefix+f"
+type = "popup"
+command = "$HOME/.local/scripts/herdr-sessionizer"
+description = "project picker (herdr-sessionizer)"
+width = "80%"
+height = "60%"

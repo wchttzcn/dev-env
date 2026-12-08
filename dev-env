@@ -1,63 +1,135 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Copies the dotfiles in this repo into $HOME.
+#
+#   ./dev-env          copy everything
+#   ./dev-env --dry    print what would happen
+#
+# Works on macOS and Linux (Arch / Omarchy). Safe to re-run.
+set -euo pipefail
 
-script_dir=$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+cd "$script_dir"
+
 dry="0"
-
-while [[ $# > 0 ]]; do
-  if [[ $1 == "--dry" ]]; then
+for arg in "$@"; do
+  if [[ $arg == "--dry" ]]; then
     dry="1"
   fi
-  shift
 done
+
+os=$(uname -s)
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# Config dirs that only make sense on macOS.
+darwin_only=" aerospace "
+
+# Config dirs the app also writes runtime state into (sockets, logs,
+# sessions): copy our files over them, never delete the dir.
+merge_only=" herdr "
 
 log() {
   if [[ $dry == "1" ]]; then
-    echo "[DRY_RUN]: $@"
+    echo "[DRY_RUN]: $*"
   else
-    echo "$@"
+    echo "$*"
   fi
 }
 
 execute() {
-  log "execute $@"
+  log "execute $*"
   if [[ $dry == "1" ]]; then
     return
   fi
   "$@"
 }
 
-log "----------- dev-env -----------"
+# Never let an empty or root target turn `rm -rf $to/$x` into `rm -rf /x`.
+guard_target() {
+  local to=$1
+  if [[ -z $to || $to == "/" || $to != "$HOME"* ]]; then
+    echo "refusing to write into '$to' (must be inside \$HOME)" >&2
+    exit 1
+  fi
+}
 
+copy_file() {
+  local name=$1 to=$2
+  guard_target "$to"
+  execute mkdir -p "$to"
+  execute rm -f "$to/$name"
+  execute cp "$name" "$to/$name"
+}
+
+# Git submodules are cloned, not copied: a copied submodule carries a
+# `.git` file pointing back into this repo, which is broken outside it.
+# An existing checkout is left alone so local work is never wiped.
+clone_submodule() {
+  local name=$1 to=$2 src=$3
+  local url
+  url=$(git config -f .gitmodules --get "submodule.$src.url")
+  if [[ -d "$to/$name/.git" ]]; then
+    log "skip $to/$name (git checkout, update it with git pull)"
+    return
+  fi
+  if [[ -e "$to/$name" ]]; then
+    execute mv "$to/$name" "$to/$name.bak.$(date +%Y%m%d%H%M%S)"
+  fi
+  execute git clone "$url" "$to/$name"
+  # Clone over https (no SSH key needed), push over SSH.
+  if [[ $url == https://github.com/* ]]; then
+    execute git -C "$to/$name" remote set-url --push origin "git@github.com:${url#https://github.com/}"
+  fi
+}
 
 copy_dir() {
-  from=$1
-  to=$2
+  local from=$1 to=$2
+  guard_target "$to"
+  execute mkdir -p "$to"
 
-  echo $from
-  pushd $from > /dev/null
-  dirs=$(find . -mindepth 1 -maxdepth 1 -type d)
-  for dir in $dirs; do
-    execute rm -rf $to/$dir
-    execute cp -r $dir $to/$dir
-  done
-  popd > /dev/null
-
+  local dir name
+  while IFS= read -r -d '' dir; do
+    name=$(basename "$dir")
+    if [[ $os != "Darwin" && $darwin_only == *" $name "* ]]; then
+      log "skip $name (macOS only)"
+      continue
+    fi
+    if git config -f .gitmodules --get "submodule.$from/$name.path" >/dev/null 2>&1; then
+      clone_submodule "$name" "$to" "$from/$name"
+      continue
+    fi
+    if [[ $merge_only == *" $name "* ]]; then
+      execute mkdir -p "$to/$name"
+      execute cp -R "$dir/." "$to/$name/"
+      continue
+    fi
+    execute rm -rf "${to:?}/$name"
+    execute cp -R "$dir" "$to/$name"
+  done < <(find "$from" -mindepth 1 -maxdepth 1 -type d -print0)
 }
-copy_file() {
-  from=$1
-  to=$2
-  name=$(basename $from)
 
-  execute rm $to/$name
-  execute cp $from $to/$name
+# Hyprland (Omarchy): add aerospace-like ALT bindings next to the user's own
+# config instead of replacing ~/.config/hypr, which Omarchy owns.
+link_hyprland() {
+  local hypr="$config_home/hypr"
+  [[ -f "$hypr/hyprland.conf" ]] || return 0
+  execute cp linux/hypr/dev-env.conf "$hypr/dev-env.conf"
+  if ! grep -q 'dev-env.conf' "$hypr/hyprland.conf"; then
+    log "append source line to $hypr/hyprland.conf"
+    if [[ $dry != "1" ]]; then
+      printf '\n# dev-env: aerospace-like bindings\nsource = %s\n' "$hypr/dev-env.conf" >> "$hypr/hyprland.conf"
+    fi
+  fi
 }
 
+log "----------- dev-env ($os) -----------"
 
-copy_file .tmux.conf $HOME
-copy_file .zsh_profile $HOME
-copy_file .zshrc $HOME
-copy_file .skhdrc $HOME
+copy_file .tmux.conf "$HOME"
+copy_file .zsh_profile "$HOME"
+copy_file .zshrc "$HOME"
 
-copy_dir .config $XDG_CONFIG_HOME
-copy_dir .local $HOME/.local
+copy_dir .config "$config_home"
+copy_dir .local "$HOME/.local"
 
+if [[ $os == "Linux" ]]; then
+  link_hyprland
+fi

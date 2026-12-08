@@ -1,45 +1,58 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Runs the install scripts in ./runs in name order (00-, 10-, ...).
+#
+#   ./run              run all
+#   ./run packages     run only scripts whose name contains "packages"
+#   ./run --dry        print what would run
+set -euo pipefail
 
-script_dir=$(cd $(dirname "${BASH_SOURCE[0]}") && pwd)
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 filter=""
 dry="0"
 
-while [[ $# > 0 ]]; do
-  if [[ $1 == "--dry" ]]; then
+for arg in "$@"; do
+  if [[ $arg == "--dry" ]]; then
     dry="1"
   else
-    filter="$1"
+    filter="$arg"
   fi
-  shift
 done
 
 log() {
   if [[ $dry == "1" ]]; then
-    echo "[DRY_RUN]: $@"
+    echo "[DRY_RUN]: $*"
   else
-    echo "$@"
+    echo "$*"
   fi
 }
 
-execute() {
-  log "execute $@"
-  if [[ $dry == "1" ]]; then
-    return
-  fi
-  "$@"
+# A script that just installed Homebrew cannot change this shell's PATH,
+# so pick brew up again before every script.
+load_brew() {
+  local brew
+  for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [[ -x $brew ]]; then
+      eval "$("$brew" shellenv)"
+      return
+    fi
+  done
 }
 
 log "$script_dir -- $filter"
+cd "$script_dir"
 
-cd $script_dir
-scripts=$(find ./runs -maxdepth 1 -mindepth 1 -perm -a=x -type f)
-
-
-for script in $scripts; do
-  if echo "$script" | grep -qv "$filter"; then
+while IFS= read -r script; do
+  if [[ -n $filter && $script != *"$filter"* ]]; then
     log "filtering $script"
     continue
   fi
-
-  execute ./$script
-done
+  log "execute $script"
+  if [[ $dry == "1" ]]; then
+    continue
+  fi
+  load_brew
+  if ! "$script"; then
+    echo "FAILED: $script (fix it, then re-run: ./run $(basename "$script"))" >&2
+    exit 1
+  fi
+done < <(find ./runs -mindepth 1 -maxdepth 1 -type f -perm -u=x | sort)

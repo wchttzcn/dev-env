@@ -1,6 +1,6 @@
 # local user binaries and scripts
-export PATH="$PATH:/Users/mtezcan/.local/bin:/Users/mtezcan/.local/scripts"
-export PATH="$PATH:/Users/mtezcan/go/bin"
+export PATH="$PATH:$HOME/.local/bin:$HOME/.local/scripts"
+export PATH="$PATH:$HOME/go/bin"
 export LC_CTYPE="en_US.UTF-8"
 export XDG_CONFIG_HOME=$HOME/.config
 alias vim="nvim"
@@ -34,12 +34,15 @@ zshaddhistory() {
 }
 
 # Where should I put you?
-bindkey -s ^f "tmux-sessionizer\n"
+bindkey -s '^f' "tmux-sessionizer\n"
+bindkey -s '^h' "herdr-sessionizer\n"
 
-# Brew - optimized to avoid eval overhead
-export HOMEBREW_PREFIX="/opt/homebrew"
-export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
-export HOMEBREW_REPOSITORY="/opt/homebrew"
-export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
-export MANPATH="/opt/homebrew/share/man${MANPATH+:$MANPATH}:"
-export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
+# Brew - optimized to avoid eval overhead (macOS only)
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  export HOMEBREW_PREFIX="/opt/homebrew"
+  export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+  export HOMEBREW_REPOSITORY="/opt/homebrew"
+  export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
+  export MANPATH="/opt/homebrew/share/man${MANPATH+:$MANPATH}:"
+  export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
+fi

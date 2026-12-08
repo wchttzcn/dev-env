@@ -1,4 +1,4 @@
 [submodule ".config/nvim"]
 	path = .config/nvim
-	url = git@github.com:FocusThen/init.lua.git
+	url = https://github.com/FocusThen/init.lua.git
 	branch = master
