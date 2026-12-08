@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# tmux-sessionizer for herdr: pick a project dir, jump to its workspace,
+# create it if needed. One herdr session, one workspace per project
+# (herdr cannot switch sessions from inside a client).
+#
+#   herdr-sessionizer           pick with fzf
+#   herdr-sessionizer <dir>     go straight to <dir>
+set -euo pipefail
+
+if [[ $# -eq 1 ]]; then
+  selected=$1
+else
+  selected=$(find ~/ ~/Workspace/ ~/Workspace/Personal -mindepth 1 -maxdepth 2 -type d 2>/dev/null | fzf) || exit 0
+fi
+if [[ -z $selected ]]; then
+  exit 0
+fi
+selected=$(cd "$selected" && pwd)
+name=$(basename "$selected" | tr ":,. " "____")
+herdr=${HERDR_BIN_PATH:-herdr}
+
+# Inside herdr: a pane (HERDR_ENV) or a prefix+f popup (HERDR_SOCKET_PATH).
+inside=0
+if [[ ${HERDR_ENV:-} == 1 || -n ${HERDR_SOCKET_PATH:-} ]]; then
+  inside=1
+fi
+
+# No server yet: start herdr in the project dir; its first workspace opens there.
+# (`herdr status server` exits 0 either way, so read its first line.)
+if [[ $inside == 0 ]] && [[ $("$herdr" status server 2>/dev/null | head -n 1) != "status: running" ]]; then
+  cd "$selected"
+  exec "$herdr"
+fi
+
+id=$("$herdr" workspace list |
+  jq -r --arg name "$name" '.result.workspaces[] | select(.label == $name) | .workspace_id' |
+  head -n 1)
+
+if [[ -n $id ]]; then
+  "$herdr" workspace focus "$id" >/dev/null
+else
+  "$herdr" workspace create --cwd "$selected" --label "$name" --focus >/dev/null
+fi
+
+if [[ $inside == 0 ]]; then
+  exec "$herdr"
+fi

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# CLI tools. Keep both lists in step: same tool, per-OS package name.
+set -euo pipefail
+source "$(dirname "$0")/lib/os.sh"
+
+case $(detect_os) in
+  darwin)
+    brew install \
+      git neovim tmux lua luajit jq ripgrep bear luarocks fzf fnm make btop \
+      zsh zsh-autosuggestions zsh-syntax-highlighting libpq \
+      lazygit yazi go openjdk llvm odin herdr
+    ;;
+  arch)
+    arch_install \
+      git neovim tmux lua luajit jq ripgrep bear luarocks fzf fnm make btop \
+      zsh zsh-autosuggestions zsh-syntax-highlighting postgresql-libs \
+      lazygit yazi go jdk-openjdk llvm clang odin \
+      herdr-bin wl-clipboard unzip
+    ;;
+  *) unsupported ;;
+esac

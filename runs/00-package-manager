@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Package manager: Homebrew on macOS, pacman + yay on Arch/Omarchy.
+set -euo pipefail
+source "$(dirname "$0")/lib/os.sh"
+
+case $(detect_os) in
+  darwin)
+    # The Homebrew installer installs the Xcode Command Line Tools itself.
+    if ! command -v brew >/dev/null 2>&1 && [[ ! -x /opt/homebrew/bin/brew ]]; then
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+      if [[ -x $brew ]]; then
+        eval "$("$brew" shellenv)"
+        break
+      fi
+    done
+    brew analytics off
+    ;;
+  arch)
+    sudo pacman -Syu --needed --noconfirm base-devel git
+    # Omarchy ships yay; plain Arch needs it built from the AUR.
+    if ! command -v yay >/dev/null 2>&1; then
+      tmp=$(mktemp -d)
+      git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
+      (cd "$tmp/yay-bin" && makepkg -si --noconfirm)
+      rm -rf "$tmp"
+    fi
+    ;;
+  *) unsupported ;;
+esac

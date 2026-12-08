@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# GUI apps and fonts.
+set -euo pipefail
+source "$(dirname "$0")/lib/os.sh"
+
+case $(detect_os) in
+  darwin)
+    brew install --cask \
+      ghostty brave-browser spotify alfred \
+      nikitabobko/tap/aerospace \
+      font-jetbrains-mono-nerd-font font-fira-code-nerd-font \
+      claude-code
+    ;;
+  arch)
+    # Window manager (Hyprland) and launcher (Walker) come with Omarchy.
+    # Omarchy already ships spotify and claude-code; --needed skips them.
+    arch_install \
+      ghostty brave-bin spotify \
+      ttf-jetbrains-mono-nerd ttf-firacode-nerd
+    if ! command -v claude >/dev/null 2>&1; then
+      curl -fsSL https://claude.ai/install.sh | bash
+    fi
+    ;;
+  *) unsupported ;;
+esac

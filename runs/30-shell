@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# zsh + oh-my-zsh, tmux plugins, Node via fnm. Safe to re-run.
+set -euo pipefail
+source "$(dirname "$0")/lib/os.sh"
+
+# oh-my-zsh: keep our .zshrc (copied by ./dev-env), do not switch shells here.
+if [[ ! -d $HOME/.oh-my-zsh ]]; then
+  RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
+    "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+
+# .zshrc loads zsh-autosuggestions as an oh-my-zsh plugin.
+omz_plugins="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins"
+if [[ ! -d $omz_plugins/zsh-autosuggestions ]]; then
+  git clone https://github.com/zsh-users/zsh-autosuggestions "$omz_plugins/zsh-autosuggestions"
+fi
+
+# Omarchy logs in to bash; macOS already defaults to zsh.
+zsh_path=$(command -v zsh)
+if [[ $(detect_os) == arch && $(getent passwd "$USER" | cut -d: -f7) != "$zsh_path" ]]; then
+  sudo chsh -s "$zsh_path" "$USER"
+fi
+
+# tmux: tpm for plugins, catppuccin installed by hand as its README says
+# (.tmux.conf runs it from this path before styling the status line).
+if [[ ! -d $HOME/.tmux/plugins/tpm ]]; then
+  git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+fi
+catppuccin="$HOME/.config/tmux/plugins/catppuccin/tmux"
+if [[ ! -d $catppuccin ]]; then
+  git clone -b v2.3.2 https://github.com/catppuccin/tmux.git "$catppuccin"
+fi
+if [[ -f $HOME/.tmux.conf ]]; then
+  "$HOME/.tmux/plugins/tpm/bin/install_plugins"
+else
+  echo "$HOME/.tmux.conf missing: run ./dev-env, then prefix + I inside tmux" >&2
+fi
+
+# Node LTS through fnm (.zshrc enables fnm per directory).
+if command -v fnm >/dev/null 2>&1; then
+  eval "$(fnm env --shell bash)"
+  fnm install --lts
+  fnm default lts-latest
+fi
