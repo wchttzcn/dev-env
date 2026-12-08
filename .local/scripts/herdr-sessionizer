@@ -10,7 +10,9 @@ set -euo pipefail
 if [[ $# -eq 1 ]]; then
   selected=$1
 else
-  selected=$(find ~/ ~/Workspace/ ~/Workspace/Personal -mindepth 1 -maxdepth 2 -type d 2>/dev/null | fzf) || exit 0
+  # find exits 1 on unreadable/missing dirs; with pipefail that would drop
+  # the fzf pick, so ignore find's status.
+  selected=$( { find ~/ ~/Workspace/ ~/Workspace/Personal -mindepth 1 -maxdepth 2 -type d 2>/dev/null || true; } | fzf) || exit 0
 fi
 if [[ -z $selected ]]; then
   exit 0
@@ -25,23 +27,38 @@ if [[ ${HERDR_ENV:-} == 1 || -n ${HERDR_SOCKET_PATH:-} ]]; then
   inside=1
 fi
 
-# No server yet: start herdr in the project dir; its first workspace opens there.
-# (`herdr status server` exits 0 either way, so read its first line.)
-if [[ $inside == 0 ]] && [[ $("$herdr" status server 2>/dev/null | head -n 1) != "status: running" ]]; then
-  cd "$selected"
+# `herdr status server` exits 0 either way, so read its first line.
+running() { [[ $("$herdr" status server 2>/dev/null | head -n 1) == "status: running" ]]; }
+
+# Focus the project's workspace, creating it if needed.
+jump() {
+  local id
+  id=$("$herdr" workspace list |
+    jq -r --arg name "$name" '.result.workspaces[] | select(.label == $name) | .workspace_id' |
+    head -n 1)
+  if [[ -n $id ]]; then
+    "$herdr" workspace focus "$id" >/dev/null
+  else
+    "$herdr" workspace create --cwd "$selected" --label "$name" --focus >/dev/null
+  fi
+}
+
+if [[ $inside == 1 ]]; then
+  jump
+  exit 0
+fi
+
+if running; then
+  jump
   exec "$herdr"
 fi
 
-id=$("$herdr" workspace list |
-  jq -r --arg name "$name" '.result.workspaces[] | select(.label == $name) | .workspace_id' |
-  head -n 1)
-
-if [[ -n $id ]]; then
-  "$herdr" workspace focus "$id" >/dev/null
-else
-  "$herdr" workspace create --cwd "$selected" --label "$name" --focus >/dev/null
-fi
-
-if [[ $inside == 0 ]]; then
-  exec "$herdr"
-fi
+# No server yet. A fresh server restores the saved session and ignores the
+# startup cwd, so let the client start the server, then jump once it is up.
+(
+  for _ in $(seq 1 50); do
+    running && { jump; exit 0; }
+    sleep 0.1
+  done
+) >/dev/null 2>&1 &
+exec "$herdr"
