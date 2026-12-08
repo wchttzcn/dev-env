@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues live in GitHub Issues on `FocusThen/dev-env`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on `wchttzcn/dev-env`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

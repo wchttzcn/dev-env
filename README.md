@@ -22,7 +22,7 @@ re-run.
 
 ```sh
 xcode-select --install          # git; wait for the dialog to finish
-git clone https://github.com/FocusThen/dev-env.git ~/dev-env
+git clone https://github.com/wchttzcn/dev-env.git ~/dev-env
 cd ~/dev-env
 ./run
 ./dev-env
@@ -32,7 +32,7 @@ exec zsh
 ### Omarchy (or plain Arch)
 
 ```sh
-git clone https://github.com/FocusThen/dev-env.git ~/dev-env
+git clone https://github.com/wchttzcn/dev-env.git ~/dev-env
 cd ~/dev-env
 ./run
 ./dev-env
@@ -60,6 +60,6 @@ Omarchy notes:
   git checkout, `./dev-env` leaves it alone.
 - The run scripts need no SSH key. To push, add a key to GitHub, then switch
   this repo's remote to SSH:
-  `git remote set-url origin git@github.com:FocusThen/dev-env.git`
+  `git remote set-url origin git@github.com:wchttzcn/dev-env.git`
 - For tmux plugins, `runs/30-shell` runs tpm's installer. If that did not
   happen, press `C-a I` inside tmux.
