@@ -15,10 +15,40 @@ delivery = "terminal"
 
 # tmux-like: prefix C-a, as in .tmux.conf. Other defaults (help: prefix+?):
 # split right prefix+v, split down prefix+minus, new tab prefix+c,
-# panes prefix+h/j/k/l, workspace picker prefix+w.
+# panes prefix+h/j/k (right: prefix+right), workspace picker prefix+w.
 [keys]
 prefix = "ctrl+a"
 detach = "prefix+d"
+
+# Navigate mode (prefix+w): j/k move the workspace/sidebar cursor (arrows
+# still work); pane up/down move to ctrl+j/k. h/l still focus panes.
+navigate_workspace_up = ["k", "up"]
+navigate_workspace_down = ["j", "down"]
+navigate_pane_up = "ctrl+k"
+navigate_pane_down = "ctrl+j"
+
+# tmux last-window feel: prefix+l (also tmux's prefix+^ and prefix+;) jumps
+# back to the last focused pane, across tabs and workspaces.
+# Pane-right moves to prefix+right.
+last_pane = ["prefix+l", "prefix+^", "prefix+;"]
+focus_pane_right = "prefix+right"
+
+# tmux muscle memory, kept next to herdr's own defaults.
+split_vertical = ["prefix+v", "prefix+%"]
+split_horizontal = ["prefix+minus", "prefix+\""]
+close_tab = ["prefix+shift+x", "prefix+&"]
+rename_tab = ["prefix+shift+t", "prefix+,"]
+rename_workspace = ["prefix+shift+w", "prefix+$"]
+copy_mode = "prefix+["
+# prefix+r reloads config as in .tmux.conf; resize mode moves to prefix+R.
+reload_config = "prefix+r"
+resize_mode = "prefix+shift+r"
+# prefix+o (tmux-sessionx) and prefix+s (choose-session) open the pickers;
+# notification target and settings move to their shift variants.
+goto = ["prefix+g", "prefix+o"]
+open_notification_target = "prefix+shift+o"
+workspace_picker = ["prefix+w", "prefix+s"]
+settings = "prefix+shift+s"
 
 # Sessionizer: one workspace per project (zsh: C-h at the prompt).
 [[keys.command]]
