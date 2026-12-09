@@ -49,17 +49,20 @@ Omarchy notes:
   default Omarchy SUPER bindings keep working.
 - To make Ghostty the default terminal (SUPER+Enter), run
   `omarchy-install-terminal ghostty`.
-- If Omarchy has already put a config in `~/.config/nvim`, it is moved to
-  `~/.config/nvim.bak.<date>` and replaced with this repo's nvim config.
-  Omarchy's theme switching no longer reaches nvim after that.
+- `./dev-env` replaces Omarchy's `~/.config/nvim` with this repo's nvim
+  config, as it does every other config dir. Omarchy's theme switching no
+  longer reaches nvim after that.
 - Walker (SUPER+Space) takes the place of Tinycast.
 
 ## Notes
 
-- `.config/nvim` is a submodule, so it is empty after a plain `git clone`;
-  that is expected. `./dev-env` clones it into `~/.config/nvim`
-  over https and sets its push URL to SSH. If `~/.config/nvim` is already a
-  git checkout, `./dev-env` leaves it alone.
+- `.config/nvim` is a submodule (`init.lua.git`). Edit nvim there, then run
+  `./dev-env` to copy it to `~/.config/nvim`, like every other config dir.
+  A plain `git clone` leaves it empty: `./dev-env` checks it out on its
+  branch, fetching over https and pushing over SSH.
+- If `~/.config/nvim` is a git checkout (older versions cloned it there),
+  `./dev-env` moves it to `~/.config/nvim.bak.<date>` once, so unpushed
+  work there is kept.
 - The run scripts need no SSH key. To push, add a key to GitHub, then switch
   this repo's remote to SSH:
   `git remote set-url origin git@github.com:wchttzcn/dev-env.git`

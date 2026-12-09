@@ -60,25 +60,33 @@ copy_file() {
   execute cp "$name" "$to/$name"
 }
 
-# Git submodules are cloned, not copied: a copied submodule carries a
-# `.git` file pointing back into this repo, which is broken outside it.
-# An existing checkout is left alone so local work is never wiped.
-clone_submodule() {
-  local name=$1 to=$2 src=$3
-  local url
-  url=$(git config -f .gitmodules --get "submodule.$src.url")
-  if [[ -d "$to/$name/.git" ]]; then
-    log "skip $to/$name (git checkout, update it with git pull)"
-    return
+# Git submodules (nvim) are edited here, in this repo, and copied like any
+# other config dir, minus their `.git` file (it points back into this repo).
+# A plain `git clone` leaves them empty, so check them out first.
+copy_submodule() {
+  local dir=$1 to=$2
+  local name
+  name=$(basename "$dir")
+  if [[ ! -e "$dir/.git" ]]; then
+    local branch url
+    branch=$(git config -f .gitmodules --get "submodule.$dir.branch" || echo master)
+    url=$(git config -f .gitmodules --get "submodule.$dir.url")
+    execute git submodule update --init -- "$dir"
+    # On a branch, not a detached HEAD, so edits made here can be committed.
+    execute git -C "$dir" checkout -q "$branch"
+    # Fetched over https (no SSH key needed), pushed over SSH.
+    if [[ $url == https://github.com/* ]]; then
+      execute git -C "$dir" remote set-url --push origin "git@github.com:${url#https://github.com/}"
+    fi
   fi
-  if [[ -e "$to/$name" ]]; then
+  # Older versions of this script cloned the submodule into $to as a git
+  # checkout. It may hold unpushed work: move it aside, do not delete it.
+  if [[ -e "$to/$name/.git" ]]; then
     execute mv "$to/$name" "$to/$name.bak.$(date +%Y%m%d%H%M%S)"
   fi
-  execute git clone "$url" "$to/$name"
-  # Clone over https (no SSH key needed), push over SSH.
-  if [[ $url == https://github.com/* ]]; then
-    execute git -C "$to/$name" remote set-url --push origin "git@github.com:${url#https://github.com/}"
-  fi
+  execute rm -rf "${to:?}/$name"
+  execute cp -R "$dir" "$to/$name"
+  execute rm -rf "$to/$name/.git"
 }
 
 copy_dir() {
@@ -94,7 +102,7 @@ copy_dir() {
       continue
     fi
     if git config -f .gitmodules --get "submodule.$from/$name.path" >/dev/null 2>&1; then
-      clone_submodule "$name" "$to" "$from/$name"
+      copy_submodule "$dir" "$to"
       continue
     fi
     if [[ $merge_only == *" $name "* ]]; then
