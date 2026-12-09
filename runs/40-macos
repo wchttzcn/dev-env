@@ -1,30 +1,75 @@
 #!/usr/bin/env bash
-# macOS settings. Safe to re-run; nothing to do on Arch.
+# macOS settings, taken from the old machine. Safe to re-run; nothing to do
+# on Arch. Some apply only after logging out and back in.
 set -euo pipefail
 source "$(dirname "$0")/lib/os.sh"
 
 [[ $(detect_os) == darwin ]] || exit 0
 
-# Free ctrl-space for zsh-autosuggestions (`bindkey '^ ' autosuggest-accept`):
-# macOS uses it to switch input sources (hotkey 60: previous,
-# 61: next = ctrl-option-space) once more than one layout is installed.
-# The parameters keep the default keys, so re-enabling in System Settings
-# brings back the same shortcuts.
-disable_hotkey() {
-  local id=$1 modifiers=$2
+# --- Keyboard shortcuts (System Settings > Keyboard > Keyboard Shortcuts) ---
+
+# Write one symbolic hotkey. The parameters keep the default keys, so
+# re-enabling it in System Settings brings back the same shortcut.
+#   hotkey <id> <true|false> <char> <keycode> <modifiers>
+hotkey() {
+  local id=$1 enabled=$2 char=$3 keycode=$4 modifiers=$5
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" "
     <dict>
-      <key>enabled</key><false/>
+      <key>enabled</key><$enabled/>
       <key>value</key><dict>
         <key>parameters</key><array>
-          <integer>32</integer><integer>49</integer><integer>$modifiers</integer>
+          <integer>$char</integer><integer>$keycode</integer><integer>$modifiers</integer>
         </array>
         <key>type</key><string>standard</string>
       </dict>
     </dict>"
 }
-disable_hotkey 60 262144
-disable_hotkey 61 786432
+# Input sources, previous/next (ctrl-space, ctrl-option-space): ctrl-space
+# belongs to zsh-autosuggestions (`bindkey '^ ' autosuggest-accept`).
+hotkey 60 false 32 49 262144
+hotkey 61 false 32 49 786432
+# Spotlight (cmd-space, cmd-option-space): cmd-space opens Tinycast.
+hotkey 64 false 32 49 1048576
+hotkey 65 false 32 49 1572864
+# Mission Control, move one space left/right (ctrl-left, ctrl-right).
+hotkey 79 false 65535 123 8650752
+hotkey 81 false 65535 124 8650752
+
+# --- Appearance and accessibility ---
+defaults write NSGlobalDomain AppleInterfaceStyle -string Dark
+defaults write NSGlobalDomain AppleAccentColor -int 1 # orange
+defaults write NSGlobalDomain AppleHighlightColor -string "1.000000 0.874510 0.701961 Orange"
+defaults write NSGlobalDomain NSGlassTintAmount -string 0.5
+defaults write NSGlobalDomain AppleMenuBarVisibleInFullscreen -bool false
+# com.apple.universalaccess is protected: writing it needs Full Disk Access
+# for the terminal. Without it, warn and go on.
+if ! defaults write com.apple.universalaccess reduceMotion -bool true 2>/dev/null; then
+  echo "WARNING: Reduce motion not set: give the terminal Full Disk Access" >&2
+  echo "  (System Settings > Privacy & Security), or turn it on in" >&2
+  echo "  System Settings > Accessibility > Display." >&2
+fi
+
+# --- Pointer speed ---
+defaults write NSGlobalDomain com.apple.mouse.scaling -float 3
+defaults write NSGlobalDomain com.apple.trackpad.scaling -float 1.5
+
+# --- Dock, Mission Control, desktop ---
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock orientation -string right
+defaults write com.apple.dock tilesize -int 32
+defaults write com.apple.dock launchanim -bool false
+defaults write com.apple.dock show-recents -bool false
+defaults write com.apple.dock mru-spaces -bool false # keep spaces in order
+defaults write com.apple.dock expose-group-apps -bool false
+defaults write com.apple.dock workspaces-edge-delay -float 0
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+defaults write com.apple.WindowManager HideDesktop -bool true
+
+# --- Menu bar clock: weekday, no date ---
+defaults write com.apple.menuextra.clock ShowDate -int 0
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool true
+defaults write com.apple.menuextra.clock ShowAMPM -bool true
 
 # Apply without logging out.
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+killall Dock ControlCenter SystemUIServer 2>/dev/null || true
