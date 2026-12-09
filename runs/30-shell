@@ -4,9 +4,22 @@ set -euo pipefail
 source "$(dirname "$0")/lib/os.sh"
 
 # oh-my-zsh: keep our .zshrc (copied by ./dev-env), do not switch shells here.
-if [[ ! -d $HOME/.oh-my-zsh ]]; then
-  RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
-    "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+# Check for the entry file, not the dir: a failed install leaves
+# ~/.oh-my-zsh behind holding only custom/plugins.
+omz="$HOME/.oh-my-zsh"
+if [[ ! -f $omz/oh-my-zsh.sh ]]; then
+  # Download first: in `sh -c "$(curl ...)"` a failed download is ignored
+  # and `sh -c ""` succeeds, so the install is skipped without an error.
+  installer=$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)
+  # The installer refuses an existing dir: move a half-installed one aside.
+  if [[ -e $omz ]]; then
+    mv "$omz" "$omz.bak.$(date +%Y%m%d%H%M%S)"
+  fi
+  RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$installer"
+  if [[ ! -f $omz/oh-my-zsh.sh ]]; then
+    echo "oh-my-zsh install failed: $omz/oh-my-zsh.sh missing" >&2
+    exit 1
+  fi
 fi
 
 # .zshrc loads zsh-autosuggestions as an oh-my-zsh plugin.

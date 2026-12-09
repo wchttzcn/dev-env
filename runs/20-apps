@@ -5,11 +5,25 @@ source "$(dirname "$0")/lib/os.sh"
 
 case $(detect_os) in
   darwin)
-    brew install --cask \
-      ghostty brave-browser spotify tinycast \
-      nikitabobko/tap/aerospace \
-      font-jetbrains-mono-nerd-font font-fira-code-nerd-font \
+    casks=(
+      ghostty brave-browser spotify tinycast
+      nikitabobko/tap/aerospace
+      font-jetbrains-mono-nerd-font font-fira-code-nerd-font
       claude-code
+    )
+    # One cask at a time, so one failure does not block the rest (or the
+    # shell setup after this script). --adopt takes over an app already in
+    # /Applications instead of failing on it.
+    failed=()
+    for cask in "${casks[@]}"; do
+      brew list --cask "$cask" >/dev/null 2>&1 && continue
+      brew install --cask --adopt "$cask" || failed+=("$cask")
+    done
+    if ((${#failed[@]})); then
+      echo "WARNING: casks not installed: ${failed[*]}" >&2
+      echo "  An app from outside Homebrew may be in /Applications: delete it," >&2
+      echo "  then run ./run apps again." >&2
+    fi
     ;;
   arch)
     # Window manager (Hyprland) and launcher (Walker) come with Omarchy.
