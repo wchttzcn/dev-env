@@ -60,9 +60,6 @@ Omarchy notes:
   `./dev-env` to copy it to `~/.config/nvim`, like every other config dir.
   A plain `git clone` leaves it empty: `./dev-env` checks it out on its
   branch, fetching over https and pushing over SSH.
-- If `~/.config/nvim` is a git checkout (older versions cloned it there),
-  `./dev-env` moves it to `~/.config/nvim.bak.<date>` once, so unpushed
-  work there is kept.
 - The run scripts need no SSH key. To push, add a key to GitHub, then switch
   this repo's remote to SSH:
   `git remote set-url origin git@github.com:wchttzcn/dev-env.git`

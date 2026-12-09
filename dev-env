@@ -79,11 +79,6 @@ copy_submodule() {
       execute git -C "$dir" remote set-url --push origin "git@github.com:${url#https://github.com/}"
     fi
   fi
-  # Older versions of this script cloned the submodule into $to as a git
-  # checkout. It may hold unpushed work: move it aside, do not delete it.
-  if [[ -e "$to/$name/.git" ]]; then
-    execute mv "$to/$name" "$to/$name.bak.$(date +%Y%m%d%H%M%S)"
-  fi
   execute rm -rf "${to:?}/$name"
   execute cp -R "$dir" "$to/$name"
   execute rm -rf "$to/$name/.git"

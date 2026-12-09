@@ -11,10 +11,8 @@ if [[ ! -f $omz/oh-my-zsh.sh ]]; then
   # Download first: in `sh -c "$(curl ...)"` a failed download is ignored
   # and `sh -c ""` succeeds, so the install is skipped without an error.
   installer=$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)
-  # The installer refuses an existing dir: move a half-installed one aside.
-  if [[ -e $omz ]]; then
-    mv "$omz" "$omz.bak.$(date +%Y%m%d%H%M%S)"
-  fi
+  # The installer refuses an existing dir: remove a half-installed one.
+  rm -rf "${omz:?}"
   RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$installer"
   if [[ ! -f $omz/oh-my-zsh.sh ]]; then
     echo "oh-my-zsh install failed: $omz/oh-my-zsh.sh missing" >&2
