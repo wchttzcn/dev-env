@@ -21,15 +21,9 @@ if [[ -n $HOMEBREW_PREFIX ]]; then
   # pq
   export PATH="$HOMEBREW_PREFIX/opt/libpq/bin:$PATH"
 
-  # JAVA
-  export PATH="$HOMEBREW_PREFIX/opt/openjdk/bin:$PATH"
-
   # C & C++
   export CPATH="$HOMEBREW_PREFIX/include"
   export LIBRARY_PATH="$HOMEBREW_PREFIX/lib"
-
-  export PATH="$HOMEBREW_PREFIX/opt/llvm/bin:$PATH"
-  export LLVM_CONFIG="$HOMEBREW_PREFIX/opt/llvm/bin/llvm-config"
 fi
 
 [ -d "$HOME/Odin" ] && export PATH="$HOME/Odin:$PATH"
