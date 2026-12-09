@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# macOS settings. Safe to re-run; nothing to do on Arch.
+set -euo pipefail
+source "$(dirname "$0")/lib/os.sh"
+
+[[ $(detect_os) == darwin ]] || exit 0
+
+# Free ctrl-space for zsh-autosuggestions (`bindkey '^ ' autosuggest-accept`):
+# macOS uses it to switch input sources (hotkey 60: previous,
+# 61: next = ctrl-option-space) once more than one layout is installed.
+# The parameters keep the default keys, so re-enabling in System Settings
+# brings back the same shortcuts.
+disable_hotkey() {
+  local id=$1 modifiers=$2
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$id" "
+    <dict>
+      <key>enabled</key><false/>
+      <key>value</key><dict>
+        <key>parameters</key><array>
+          <integer>32</integer><integer>49</integer><integer>$modifiers</integer>
+        </array>
+        <key>type</key><string>standard</string>
+      </dict>
+    </dict>"
+}
+disable_hotkey 60 262144
+disable_hotkey 61 786432
+
+# Apply without logging out.
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true

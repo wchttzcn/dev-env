@@ -12,9 +12,10 @@ re-run.
 | script | does |
 | --- | --- |
 | `runs/00-package-manager` | Homebrew (macOS), or base-devel + yay (Arch) |
-| `runs/10-packages` | CLI tools: neovim, tmux, fzf, ripgrep, lazygit, go, odin… |
+| `runs/10-packages` | CLI tools: neovim, tree-sitter-cli (nvim-treesitter parsers), tmux, fzf, ripgrep, lazygit, go, odin… |
 | `runs/20-apps` | ghostty, browser, spotify, Nerd Fonts, Claude Code; aerospace + tinycast on macOS |
 | `runs/30-shell` | oh-my-zsh + zsh-autosuggestions, zsh as login shell (Arch), tpm + catppuccin, Node LTS via fnm |
+| `runs/40-macos` | macOS settings: frees ctrl-space (input source switch) for zsh-autosuggestions |
 
 ## New machine
 
@@ -55,7 +56,8 @@ Omarchy notes:
 
 ## Notes
 
-- `.config/nvim` is a submodule. `./dev-env` clones it into `~/.config/nvim`
+- `.config/nvim` is a submodule, so it is empty after a plain `git clone`;
+  that is expected. `./dev-env` clones it into `~/.config/nvim`
   over https and sets its push URL to SSH. If `~/.config/nvim` is already a
   git checkout, `./dev-env` leaves it alone.
 - The run scripts need no SSH key. To push, add a key to GitHub, then switch
