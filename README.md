@@ -12,7 +12,7 @@ re-run.
 | script | does |
 | --- | --- |
 | `runs/00-package-manager` | Homebrew (macOS), or base-devel + yay (Arch) |
-| `runs/10-packages` | CLI tools: neovim, tmux, fzf, ripgrep, lazygit, go, odin… |
+| `runs/10-packages` | CLI tools: neovim, tree-sitter-cli (nvim-treesitter parsers), tmux, fzf, ripgrep, lazygit, go, odin… |
 | `runs/20-apps` | ghostty, browser, spotify, Nerd Fonts, Claude Code; aerospace + tinycast on macOS |
 | `runs/30-shell` | oh-my-zsh + zsh-autosuggestions, zsh as login shell (Arch), tpm + catppuccin, Node LTS via fnm |
 | `runs/40-macos` | macOS settings: frees ctrl-space (input source switch) for zsh-autosuggestions |
