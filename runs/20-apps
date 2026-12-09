@@ -6,7 +6,7 @@ source "$(dirname "$0")/lib/os.sh"
 case $(detect_os) in
   darwin)
     brew install --cask \
-      ghostty brave-browser spotify alfred \
+      ghostty brave-browser spotify tinycast \
       nikitabobko/tap/aerospace \
       font-jetbrains-mono-nerd-font font-fira-code-nerd-font \
       claude-code
