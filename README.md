@@ -13,7 +13,7 @@ re-run.
 | --- | --- |
 | `runs/00-package-manager` | Homebrew (macOS), or base-devel + yay (Arch) |
 | `runs/10-packages` | CLI tools: neovim, tmux, fzf, ripgrep, lazygit, yazi, go, llvm, odin… |
-| `runs/20-apps` | ghostty, browser, spotify, Nerd Fonts, Claude Code; aerospace + alfred on macOS |
+| `runs/20-apps` | ghostty, browser, spotify, Nerd Fonts, Claude Code; aerospace + tinycast on macOS |
 | `runs/30-shell` | oh-my-zsh + zsh-autosuggestions, zsh as login shell (Arch), tpm + catppuccin, Node LTS via fnm |
 
 ## New machine
@@ -51,7 +51,7 @@ Omarchy notes:
 - If Omarchy has already put a config in `~/.config/nvim`, it is moved to
   `~/.config/nvim.bak.<date>` and replaced with this repo's nvim config.
   Omarchy's theme switching no longer reaches nvim after that.
-- Walker (SUPER+Space) takes the place of Alfred.
+- Walker (SUPER+Space) takes the place of Tinycast.
 
 ## Notes
 
