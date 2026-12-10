@@ -60,7 +60,7 @@ defaults write com.apple.dock tilesize -int 32
 defaults write com.apple.dock launchanim -bool false
 defaults write com.apple.dock show-recents -bool false
 defaults write com.apple.dock mru-spaces -bool false # keep spaces in order
-defaults write com.apple.dock expose-group-apps -bool false
+defaults write com.apple.dock expose-group-apps -bool true # aerospace: readable Mission Control
 defaults write com.apple.dock workspaces-edge-delay -float 0
 defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
 defaults write com.apple.WindowManager HideDesktop -bool true
