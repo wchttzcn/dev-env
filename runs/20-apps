@@ -9,7 +9,7 @@ case $(detect_os) in
       ghostty brave-browser spotify tinycast
       nikitabobko/tap/aerospace
       font-jetbrains-mono-nerd-font font-fira-code-nerd-font
-      claude-code
+      claude-code docker-desktop
     )
     # One cask at a time, so one failure does not block the rest (or the
     # shell setup after this script). --adopt takes over an app already in
@@ -30,7 +30,13 @@ case $(detect_os) in
     # Omarchy already ships spotify and claude-code; --needed skips them.
     arch_install \
       ghostty brave-bin spotify \
-      ttf-jetbrains-mono-nerd ttf-firacode-nerd
+      ttf-jetbrains-mono-nerd ttf-firacode-nerd \
+      docker docker-compose docker-buildx
+    # Docker daemon on at boot; docker without sudo after the next login.
+    sudo systemctl enable --now docker.service
+    if ! id -nG "$USER" | grep -qw docker; then
+      sudo usermod -aG docker "$USER"
+    fi
     if ! command -v claude >/dev/null 2>&1; then
       curl -fsSL https://claude.ai/install.sh | bash
     fi
