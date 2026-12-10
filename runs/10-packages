@@ -8,13 +8,13 @@ case $(detect_os) in
     brew install \
       git neovim tmux lua luajit jq ripgrep bear luarocks fzf fnm make btop \
       zsh zsh-autosuggestions zsh-syntax-highlighting libpq \
-      lazygit go odin herdr tree-sitter-cli
+      lazygit go odin herdr tree-sitter-cli gh
     ;;
   arch)
     arch_install \
       git neovim tmux lua luajit jq ripgrep bear luarocks fzf fnm make btop \
       zsh zsh-autosuggestions zsh-syntax-highlighting postgresql-libs \
-      lazygit go clang odin tree-sitter-cli \
+      lazygit go clang odin tree-sitter-cli github-cli \
       herdr-bin wl-clipboard unzip
     ;;
   *) unsupported ;;

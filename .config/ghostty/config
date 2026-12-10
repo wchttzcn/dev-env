@@ -5,7 +5,7 @@ background-blur-radius = 20
 
 shell-integration-features = no-cursor,no-sudo,title
 
-font-family = JetBrainsMonoNL Nerd Font
+font-family = JetBrainsMono Nerd Font
 font-size = 19
 cursor-style = block
 cursor-style-blink = false
